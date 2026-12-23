@@ -27,9 +27,9 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
     let brand = Rect::from_min_size(pos2(x, cy - 12.0), vec2(24.0, 24.0));
     paint_logo(&p, brand);
     let bresp = ui.interact(brand, egui::Id::new("brand"), Sense::click());
-    app.auto.add_response("header.about", &bresp, "About EffectKoja");
+    app.auto.add_response("header.about", &bresp, "About Koja Motion");
     widgets::focus_outline(ui, &bresp, &t);
-    if bresp.on_hover_text(tr("About EffectKoja")).clicked() {
+    if bresp.on_hover_text(tr("About Koja Motion")).clicked() {
         app.dialog = Some(Dialog::About);
     }
     x += 32.0;
@@ -185,7 +185,7 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
     // Right side: community buttons, workspaces.
     let mut rx = rect.max.x - 10.0;
     {
-        let tip = "EffectKoja on kojalytics.com";
+        let tip = "Koja Motion on kojalytics.com";
         let r = Rect::from_min_max(pos2(rx - 26.0, cy - 13.0), pos2(rx, cy + 13.0));
         if widgets::icon_button(ui, r, Icon::Globe, false, &t, egui::Id::new("hdr-web")).on_hover_text(tip).clicked() {
             let _ = app.session.execute("help.appPage", json!({}));

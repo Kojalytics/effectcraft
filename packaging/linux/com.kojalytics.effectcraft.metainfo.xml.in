@@ -5,14 +5,14 @@
   <id>com.kojalytics.effectcraft</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
-  <name>EffectKoja</name>
+  <name>Koja Motion</name>
   <summary>Motion graphics and visual effects compositor</summary>
   <developer id="com.kojalytics">
     <name>Learning Machines LLC</name>
   </developer>
   <description>
     <p>
-      EffectKoja is an open-source motion graphics and visual effects compositor: layers with
+      Koja Motion is an open-source motion graphics and visual effects compositor: layers with
       keyframes and a graph editor, masks and shapes, text animators, expressions, 3D cameras and
       lights, over 300 effects and a render queue, with GPU compositing.
     </p>

@@ -7,9 +7,9 @@
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
   <key>CFBundleDisplayName</key>
-  <string>EffectKoja</string>
+  <string>Koja Motion</string>
   <key>CFBundleName</key>
-  <string>EffectKoja</string>
+  <string>Koja Motion</string>
   <key>CFBundleExecutable</key>
   <string>EffectKoja</string>
   <key>CFBundleIdentifier</key>
@@ -43,39 +43,39 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © the EffectKoja authors. MIT OR Apache-2.0.</string>
+  <string>Copyright © the Koja Motion authors. MIT OR Apache-2.0.</string>
 
   <!-- Projects open from Finder (double-click, Open With, Dock); src/apple_events.rs. -->
   <key>CFBundleDocumentTypes</key>
   <array>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>EffectKoja Project</string>
+      <string>Koja Motion Project</string>
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>LSHandlerRank</key>
       <string>Owner</string>
       <key>CFBundleTypeIconFile</key>
-      <string>EffectKoja</string>
+      <string>Koja Motion</string>
       <key>LSItemContentTypes</key>
       <array><string>com.kojalytics.effectcraft.document</string></array>
     </dict>
   </array>
-  <!-- EffectKoja's own format: the project (.ecproj) and its XML copy (.ecprojx). -->
+  <!-- Koja Motion's own format: the project (.ecproj) and its XML copy (.ecprojx). -->
   <key>UTExportedTypeDeclarations</key>
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
       <string>com.kojalytics.effectcraft.document</string>
       <key>UTTypeDescription</key>
-      <string>EffectKoja Project</string>
+      <string>Koja Motion Project</string>
       <key>UTTypeConformsTo</key>
       <array>
         <string>public.data</string>
         <string>public.content</string>
       </array>
       <key>UTTypeIconFile</key>
-      <string>EffectKoja</string>
+      <string>Koja Motion</string>
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
