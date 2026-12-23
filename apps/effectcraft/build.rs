@@ -13,10 +13,10 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon("../../assets/app-icon/effectcraft.ico")
-        .set("ProductName", "EffectKoja")
+        .set("ProductName", "Koja Motion")
         .set("CompanyName", "Kojalytics")
-        .set("FileDescription", "EffectKoja motion graphics and visual effects")
-        .set("LegalCopyright", "Copyright (c) 2026 The EffectKoja contributors. MIT OR Apache-2.0.")
+        .set("FileDescription", "Koja Motion motion graphics and visual effects")
+        .set("LegalCopyright", "Copyright (c) 2026 The EffectCraft contributors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "effectcraft.exe")
         .set("InternalName", "effectcraft");
     if let Err(e) = res.compile() {
