@@ -233,6 +233,19 @@ pub async fn start(canvas_id: String) -> Result<(), JsValue> {
                 }
                 let mut session = session();
                 session.load_settings();
+                // Match System: the browser's language, where the interface has it.
+                if session.prefs.general.language == "system" {
+                    let browser = js_sys::Reflect::get(&js_sys::global(), &"navigator".into())
+                        .and_then(|n| js_sys::Reflect::get(&n, &"language".into()))
+                        .ok()
+                        .and_then(|l| l.as_string())
+                        .unwrap_or_default()
+                        .to_ascii_lowercase();
+                    let base = browser.split('-').next().unwrap_or_default();
+                    if ["de", "fr", "es", "cs", "uk", "ru", "ja"].contains(&base) {
+                        session.prefs.general.language = base.to_string();
+                    }
+                }
                 let recovery = session.begin_recovery();
                 // `?empty`: a blank project; `?demo`: the demo project; otherwise the last visit's
                 // project (the demo on a first visit).
