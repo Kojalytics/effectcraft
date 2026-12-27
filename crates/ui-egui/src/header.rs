@@ -182,6 +182,10 @@ pub fn show(app: &mut EffectcraftApp, ui: &mut egui::Ui, rect: Rect) {
     let label = p.text(pos2(snap.max.x + 4.0, cy), Align2::LEFT_CENTER, tr("Snapping"), Tokens::ui(12.0), t.text_dim);
     snapping_options(app, ui, Rect::from_min_size(pos2(label.max.x + 2.0, cy - 9.0), vec2(18.0, 18.0)));
 
+    // A phone: only the tools have room.
+    if rect.width() < 800.0 {
+        return;
+    }
     // Right side: community buttons, workspaces.
     let mut rx = rect.max.x - 10.0;
     {
