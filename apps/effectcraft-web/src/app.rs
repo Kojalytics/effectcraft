@@ -31,10 +31,10 @@ pub(crate) fn set_worker() {
     WORKER.store(true, Ordering::Relaxed);
 }
 
-/// `rel` resolved against the page's URL (`worker.js`, `audio-worklet.js`); `""` = the page's
-/// folder.
+/// `rel` resolved against the page's base URL (`worker.js`, `audio-worklet.js`; a `<base href>` counts);
+/// `""` = the page's folder.
 pub fn page_url(rel: &str) -> String {
-    let href = web_sys::window().and_then(|w| w.location().href().ok()).unwrap_or_default();
+    let href = web_sys::window().and_then(|w| w.document()).and_then(|d| d.base_uri().ok().flatten()).unwrap_or_default();
     web_sys::Url::new_with_base(if rel.is_empty() { "./" } else { rel }, &href).map(|u| u.href()).unwrap_or_else(|_| rel.to_string())
 }
 
