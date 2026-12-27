@@ -277,6 +277,26 @@ struct Uploads {
     clock: u64,
 }
 
+/// A browser that opens the page for the first time has none of the kernels in its shader cache:
+/// building them all at the start stops the page for most of a minute. There, each kernel is built
+/// when an effect first uses it.
+struct LazyKernels {
+    module: wgpu::ShaderModule,
+    layout: wgpu::PipelineLayout,
+    layout_ext: wgpu::PipelineLayout,
+}
+
+fn kernel_pipeline(device: &wgpu::Device, module: &wgpu::ShaderModule, entry: &'static str, layout: &wgpu::PipelineLayout) -> wgpu::ComputePipeline {
+    device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
+        label: Some(entry),
+        layout: Some(layout),
+        module,
+        entry_point: Some(entry),
+        compilation_options: Default::default(),
+        cache: None,
+    })
+}
+
 /// The device and everything compiled for it.
 pub struct GpuContext {
     pub device: wgpu::Device,
@@ -285,7 +305,9 @@ pub struct GpuContext {
     pub(crate) max_dim: u32,
     bgl: wgpu::BindGroupLayout,
     bgl_ext: wgpu::BindGroupLayout,
-    pipelines: HashMap<&'static str, wgpu::ComputePipeline>,
+    pipelines: HashMap<&'static str, std::sync::OnceLock<wgpu::ComputePipeline>>,
+    /// In the browser: what a kernel is built from when it is first used (see [`LazyKernels`]).
+    lazy: Option<LazyKernels>,
     /// Effect kernels that failed to build, and why (their effects render on the CPU).
     unavailable: Vec<(&'static str, String)>,
     display_bgl: wgpu::BindGroupLayout,
@@ -523,17 +545,12 @@ impl GpuContext {
                 immediate_size: 0,
             })
         })?;
-        let build = |e: &'static str, layout: &wgpu::PipelineLayout| {
-            init_resource(&device, e, || {
-                device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor {
-                    label: Some(e),
-                    layout: Some(layout),
-                    module: &module,
-                    entry_point: Some(e),
-                    compilation_options: Default::default(),
-                    cache: None,
-                })
-            })
+        let lazy = cfg!(target_arch = "wasm32");
+        let build = |e: &'static str, layout: &wgpu::PipelineLayout| -> Result<std::sync::OnceLock<wgpu::ComputePipeline>, String> {
+            if lazy {
+                return Ok(std::sync::OnceLock::new());
+            }
+            init_resource(&device, e, || kernel_pipeline(&device, &module, e, layout)).map(std::sync::OnceLock::from)
         };
         // The compositor's own kernels are required; an effect kernel that doesn't build is
         // left out, and its effects render on the CPU (see `Enc::take_missing`).
@@ -635,6 +652,7 @@ impl GpuContext {
             bgl,
             bgl_ext,
             pipelines,
+            lazy: lazy.then_some(LazyKernels { module, layout, layout_ext }),
             unavailable,
             display_bgl,
             display,
@@ -815,6 +833,18 @@ impl GpuContext {
     /// Effect kernels the device couldn't build, with why: their effects render on the CPU.
     pub fn unavailable_kernels(&self) -> &[(&'static str, String)] {
         &self.unavailable
+    }
+
+    /// Kernel `entry`, built now if this is its first use in the browser.
+    fn pipeline(&self, entry: &str) -> Option<&wgpu::ComputePipeline> {
+        let (name, cell) = self.pipelines.get_key_value(entry)?;
+        match &self.lazy {
+            Some(k) => {
+                let layout = if EXT_ENTRIES.contains(name) { &k.layout_ext } else { &k.layout };
+                Some(cell.get_or_init(|| kernel_pipeline(&self.device, &k.module, name, layout)))
+            }
+            None => cell.get(),
+        }
     }
 
     /// Leave kernel `entry` out, as if it had failed to build (tests of the CPU fallback).
@@ -1099,7 +1129,7 @@ impl<'g> Enc<'g> {
         ext: Option<[&wgpu::Buffer; 4]>,
     ) {
         let g = self.g;
-        let Some(pipe) = g.pipelines.get(entry) else {
+        let Some(pipe) = g.pipeline(entry) else {
             if !g.unavailable.iter().any(|(e, _)| *e == entry) {
                 log::error!("gpu: no kernel {entry}");
             }
