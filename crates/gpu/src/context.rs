@@ -837,10 +837,10 @@ impl GpuContext {
 
     /// Kernel `entry`, built now if this is its first use in the browser.
     fn pipeline(&self, entry: &str) -> Option<&wgpu::ComputePipeline> {
-        let (name, cell) = self.pipelines.get_key_value(entry)?;
+        let (&name, cell) = self.pipelines.get_key_value(entry)?;
         match &self.lazy {
             Some(k) => {
-                let layout = if EXT_ENTRIES.contains(name) { &k.layout_ext } else { &k.layout };
+                let layout = if EXT_ENTRIES.contains(&name) { &k.layout_ext } else { &k.layout };
                 Some(cell.get_or_init(|| kernel_pipeline(&self.device, &k.module, name, layout)))
             }
             None => cell.get(),
