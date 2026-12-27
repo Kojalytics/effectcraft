@@ -85,6 +85,25 @@ pub struct WebApp {
     pub persist: bool,
 }
 
+/// Phones: the interface is laid out for a computer's screen, so it is drawn smaller there and fits
+/// (720 x 420 points at least, whichever way the phone is held).
+fn fit_small_screen(ctx: &egui::Context) {
+    let Some(w) = web_sys::window() else { return };
+    let px = |v: Result<wasm_bindgen::JsValue, wasm_bindgen::JsValue>| v.ok().and_then(|v| v.as_f64()).unwrap_or(1e4);
+    let fit = (px(w.inner_width()) / 720.0).min((px(w.inner_height()) - 44.0) / 420.0).clamp(0.4, 1.0) as f32;
+    let shown = egui::Id::new("fit_small_screen");
+    let was = ctx.data(|d| d.get_temp::<f32>(shown)).unwrap_or(1.0);
+    if fit < 0.95 {
+        if (ctx.zoom_factor() - fit).abs() > 0.005 {
+            ctx.set_zoom_factor(fit);
+        }
+        ctx.data_mut(|d| d.insert_temp(shown, fit));
+    } else if was < 1.0 {
+        ctx.set_zoom_factor(1.0);
+        ctx.data_mut(|d| d.insert_temp(shown, 1.0f32));
+    }
+}
+
 impl eframe::App for WebApp {
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
         self.app.raw_input_hook(ctx, raw_input);
@@ -101,6 +120,7 @@ impl eframe::App for WebApp {
             files::read_files(dropped, |paths| post(move |app| open_or_import(app, paths)));
         }
         self.app.logic(ctx, frame);
+        fit_small_screen(ctx);
         api::poll_replies();
         // Render Queue outputs written this frame (here or by a worker) → downloads.
         files::flush_downloads();
