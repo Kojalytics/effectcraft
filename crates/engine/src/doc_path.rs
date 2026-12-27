@@ -49,7 +49,8 @@ pub fn resolve(stored: &str, project: Option<&str>) -> Result<PathBuf, NotFollow
     let path = craft_docpath::resolve(stored, project.as_deref()).map_err(NotFollowed::Refused)?;
     // A path that is still relative would be taken from the working directory, which the
     // project does not choose.
-    if path.is_relative() {
+    // In the browser no path is `is_absolute` for `std`; the app's own files sit under `/`.
+    if path.is_relative() && !(cfg!(target_arch = "wasm32") && path.has_root()) {
         return Err(NotFollowed::NoProjectFolder);
     }
     Ok(path)
